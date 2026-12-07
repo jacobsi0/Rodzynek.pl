@@ -198,10 +198,9 @@ export const publicContent = {
       showMore: "Pokaż więcej",
       showLess: "Pokaż mniej",
       formatLabel: "Forma:",
-      audienceLabel: "Dla kogo:",
       items: [
         {
-          title: "“Masz głos” - warsztat tworzony RAZEM z młodzieżą",
+          title: "“Masz głos” - pilotaż tworzony RAZEM z młodzieżą",
           intro:
             "Nie przychodzimy z gotowymi rozwiązaniami ani narzucanymi działaniami. Dajemy narzędzia i bezpieczną przestrzeń, a młodzież mówi, co jest dla niej ważne - bo to ona najlepiej wie, czego potrzebuje.",
           body: [
@@ -214,7 +213,6 @@ export const publicContent = {
             "sprawdzimy, co działa w Waszej szkole, a co wymaga zmiany,",
             "zbierzemy pomysły, z których może powstać autorski scenariusz prowadzony później przez uczniów dla innych klas.",
           ],
-          audience: "klasy 7-8 i 1-4 liceum",
           tags: ["60 minut"],
         },
         {
@@ -229,8 +227,6 @@ export const publicContent = {
           ],
           format:
             "ćwiczenia interaktywne, praca w parach i grupach, dużo ruchu i rozmowy. Zero wykładów, zero oceniania.",
-          audience:
-            "klasy 3-6 szkoły podstawowej oraz klasy o niższej aktywności lub potrzebujące bardziej ustrukturyzowanych zajęć.",
           tags: ["60 minut"],
         },
       ],
@@ -603,10 +599,9 @@ export const publicContent = {
       showMore: "Show more",
       showLess: "Show less",
       formatLabel: "Format:",
-      audienceLabel: "For:",
       items: [
         {
-          title: '"You have a voice" - a workshop co-created with young people',
+          title: '"You have a voice" - a pilot workshop co-created with young people',
           intro:
             "We do not arrive with ready-made answers or imposed activities. We provide tools and a safe space, while young people name what matters to them, because they know best what they need.",
           body: [
@@ -619,7 +614,6 @@ export const publicContent = {
             "we check what works in your school and what needs to change,",
             "we collect ideas that can become an original scenario later led by students for other classes.",
           ],
-          audience: "grades 7-8 and secondary school students",
           tags: ["60 minutes"],
         },
         {
@@ -634,8 +628,6 @@ export const publicContent = {
           ],
           format:
             "interactive exercises, pair and group work, movement and conversation. No lectures, no judging.",
-          audience:
-            "grades 3-6 of primary school, and classes with lower activity or a need for more structured activities.",
           tags: ["60 minutes"],
         },
       ],

@@ -167,11 +167,6 @@ export function Workshops({ locale = "pl" }: { locale?: Locale }) {
                         {workshop.format}
                       </p>
                     )}
-                    {workshop.audience && (
-                      <p className="rounded-2xl bg-clay-soft px-4 py-3 text-clay">
-                        <span className="font-bold">{t.audienceLabel}</span> {workshop.audience}
-                      </p>
-                    )}
                   </div>
                 </div>
               </div>
