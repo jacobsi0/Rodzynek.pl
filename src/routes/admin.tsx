@@ -12,6 +12,8 @@ import {
   X,
   Check,
   Trash2,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -47,6 +49,20 @@ function formatDate(value: string) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+function emptySocialPost(locale: "pl" | "en") {
+  return {
+    url: "", date: "", tag: "", title: "", excerpt: "", likes: "0", comments: "0", shares: "0",
+    type: locale === "pl" ? "Post" : "Post",
+    media: { type: "image", image: "" },
+  };
+}
+
+function SocialField({ label, value, onChange, multiline = false }: { label: string; value: string; onChange: (value: string) => void; multiline?: boolean }) {
+  return <label className="block text-xs font-semibold text-ink-soft">{label}
+    {multiline ? <textarea value={value} onChange={(event) => onChange(event.target.value)} rows={3} className="mt-1 w-full resize-y rounded-lg border border-border bg-warm px-3 py-2 text-sm font-normal text-ink" /> : <Input value={value} onChange={(event) => onChange(event.target.value)} className="mt-1 h-10 bg-warm font-normal text-ink" />}
+  </label>;
 }
 
 function StatusSelector({
@@ -250,6 +266,9 @@ function AdminPage() {
   const [savingSlots, setSavingSlots] = useState(false);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [uploadingImage, setUploadingImage] = useState<string | null>(null);
+  const [socialPosts, setSocialPosts] = useState<any[]>([]);
+  const [socialLocale, setSocialLocale] = useState<"pl" | "en">("pl");
+  const [savingSocialPosts, setSavingSocialPosts] = useState(false);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -264,6 +283,75 @@ function AdminPage() {
       })
       .catch((error) => { console.error(error); toast.error("Nie udało się pobrać ustawień strony"); });
   }, [authenticated]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    fetch("/api/admin/social-posts", { credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => { if (!response.ok) throw new Error("Nie udało się pobrać postów"); return response.json(); })
+      .then((data: { posts?: any[] }) => setSocialPosts(data.posts ?? []))
+      .catch((error) => { console.error(error); toast.error("Nie udało się pobrać postów Social Media"); });
+  }, [authenticated]);
+
+  const updateSocialPost = (index: number, patch: Record<string, unknown>) => {
+    setSocialPosts((current) => current.map((item, itemIndex) => itemIndex === index
+      ? { ...item, [socialLocale]: { ...item[socialLocale], ...patch } }
+      : item));
+  };
+
+  const saveSocialPosts = async () => {
+    setSavingSocialPosts(true);
+    try {
+      const response = await fetch("/api/admin/social-posts", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ posts: socialPosts }) });
+      if (!response.ok) throw new Error("Zapis postów nie powiódł się");
+      toast.success("Posty Social Media zapisano");
+    } catch (error) { console.error(error); toast.error("Nie udało się zapisać postów"); }
+    finally { setSavingSocialPosts(false); }
+  };
+
+  const addSocialPost = () => {
+    const id = `post-${crypto.randomUUID()}`;
+    setSocialPosts((current) => [...current, { id, pl: emptySocialPost("pl"), en: emptySocialPost("en") }]);
+  };
+
+  const moveSocialPost = (index: number, offset: -1 | 1) => {
+    setSocialPosts((current) => {
+      const target = index + offset;
+      if (target < 0 || target >= current.length) return current;
+      const reordered = [...current];
+      [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+      return reordered;
+    });
+  };
+
+  const uploadSocialPhoto = async (index: number, file: File, carousel = false) => {
+    setUploadingImage(`social-${index}`);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Nie udało się zoptymalizować zdjęcia")), "image/webp", 0.82));
+      const form = new FormData();
+      form.append("file", blob, "social-post.webp");
+      form.append("key", `social-${crypto.randomUUID()}`);
+      const response = await fetch("/api/admin/site-settings", { method: "POST", credentials: "same-origin", body: form });
+      const result = await response.json() as { url?: string };
+      if (!response.ok || !result.url) throw new Error("Nie udało się przesłać zdjęcia");
+      setSocialPosts((current) => current.map((item, itemIndex) => {
+        if (itemIndex !== index) return item;
+        const post = item[socialLocale];
+        const media = carousel
+          ? { ...post.media, images: [...(post.media?.images ?? []), result.url] }
+          : { ...post.media, image: result.url };
+        return { ...item, [socialLocale]: { ...post, media } };
+      }));
+      toast.success("Zdjęcie dodane do posta. Zapisz posty, aby opublikować zmianę.");
+    } catch (error) { console.error(error); toast.error("Nie udało się przesłać zdjęcia"); }
+    finally { setUploadingImage(null); }
+  };
 
   const saveBookedCount = async (value: number) => {
     setBookedCount(value);
@@ -589,6 +677,50 @@ function AdminPage() {
               <span className="shrink-0 rounded-lg bg-clay px-3 py-2 text-xs font-semibold text-primary-foreground">{uploadingImage === image.key ? "Wysyłanie…" : "Podmień"}</span>
               <input type="file" accept="image/*" disabled={uploadingImage !== null} className="sr-only" onChange={(event) => { void uploadSiteImage(image.key, event.target.files?.[0]); event.currentTarget.value = ""; }} />
             </label>)}
+          </div>
+        </section>
+
+        <section className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-soft">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-clay">SOCIAL MEDIA</p><h2 className="mt-1 font-display text-xl font-bold">Posty na stronie</h2><p className="mt-1 text-sm text-muted-foreground">Edytuj treść po polsku i angielsku, kolejność postów oraz wszystkie dane i multimedia.</p></div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={() => setSocialLocale("pl")} className={socialLocale === "pl" ? "border-clay bg-clay-soft" : "bg-card"}>Polski</Button>
+              <Button type="button" variant="outline" onClick={() => setSocialLocale("en")} className={socialLocale === "en" ? "border-clay bg-clay-soft" : "bg-card"}>English</Button>
+              <Button type="button" variant="outline" onClick={addSocialPost} className="bg-card"><Plus className="h-4 w-4" />Dodaj post</Button>
+              <Button type="button" onClick={saveSocialPosts} disabled={savingSocialPosts} className="bg-clay text-primary-foreground">{savingSocialPosts ? "Zapisywanie…" : "Zapisz posty"}</Button>
+            </div>
+          </div>
+          <div className="mt-5 space-y-4">
+            {socialPosts.map((item, index) => {
+              const post = item[socialLocale] ?? emptySocialPost(socialLocale);
+              const media = post.media ?? { type: "image", image: "" };
+              const caption = post.caption ?? {};
+              const setCaption = (field: string, value: unknown) => updateSocialPost(index, { caption: { ...caption, [field]: value } });
+              const setMedia = (field: string, value: unknown) => updateSocialPost(index, { media: { ...media, [field]: value } });
+              return <article key={item.id} className="rounded-2xl border border-border p-4">
+                <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold">Post {index + 1} <span className="text-xs font-normal text-muted-foreground">· {socialLocale === "pl" ? "polski" : "angielski"}</span></h3><div className="flex items-center gap-1"><Button type="button" variant="ghost" size="icon" aria-label="Przenieś post wyżej" disabled={index === 0} onClick={() => moveSocialPost(index, -1)}><ArrowUp className="h-4 w-4" /></Button><Button type="button" variant="ghost" size="icon" aria-label="Przenieś post niżej" disabled={index === socialPosts.length - 1} onClick={() => moveSocialPost(index, 1)}><ArrowDown className="h-4 w-4" /></Button><Button type="button" variant="ghost" onClick={() => setSocialPosts((current) => current.filter((_, i) => i !== index))} className="text-destructive"><Trash2 className="h-4 w-4" />Usuń</Button></div></div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <SocialField label="Tytuł" value={post.title ?? ""} onChange={(value) => updateSocialPost(index, { title: value })} />
+                  <SocialField label="Etykieta / tag" value={post.tag ?? ""} onChange={(value) => updateSocialPost(index, { tag: value })} />
+                  <SocialField label="Data" value={post.date ?? ""} onChange={(value) => updateSocialPost(index, { date: value })} />
+                  <SocialField label="Link do posta" value={post.url ?? ""} onChange={(value) => updateSocialPost(index, { url: value })} />
+                  <SocialField label="Typ wyświetlany" value={post.type ?? "Post"} onChange={(value) => updateSocialPost(index, { type: value })} />
+                  <SocialField label="Polubienia" value={post.likes ?? "0"} onChange={(value) => updateSocialPost(index, { likes: value })} />
+                  <SocialField label="Komentarze" value={post.comments ?? "0"} onChange={(value) => updateSocialPost(index, { comments: value })} />
+                  <SocialField label="Udostępnienia" value={post.shares ?? "0"} onChange={(value) => updateSocialPost(index, { shares: value })} />
+                  <label className="block text-xs font-semibold text-ink-soft">Rodzaj medium<select value={media.type ?? "image"} onChange={(event) => { const type = event.target.value; updateSocialPost(index, { media: type === "carousel" ? { type, images: [] } : type === "video" ? { type, video: "" } : { type, image: "" } }); }} className="mt-1 h-10 w-full rounded-lg border border-border bg-warm px-3 text-sm font-normal text-ink"><option value="image">Zdjęcie</option><option value="video">Wideo / rolka</option><option value="carousel">Karuzela zdjęć</option></select></label>
+                  {media.type === "carousel" ? <><SocialField label="Zdjęcia karuzeli (jeden URL na linię)" multiline value={(media.images ?? []).join("\n")} onChange={(value) => setMedia("images", value.split("\n").map((url: string) => url.trim()).filter(Boolean))} /><label className="block text-xs font-semibold text-ink-soft">Dodaj zdjęcia do karuzeli<input type="file" accept="image/*" multiple className="mt-1 block w-full text-sm font-normal" onChange={(event) => { Array.from(event.target.files ?? []).forEach((file) => void uploadSocialPhoto(index, file, true)); event.currentTarget.value = ""; }} /></label></> : <><SocialField label={media.type === "video" ? "Adres pliku wideo" : "Adres zdjęcia"} value={media.type === "video" ? (media.video ?? "") : (media.image ?? "")} onChange={(value) => setMedia(media.type === "video" ? "video" : "image", value)} />{media.type === "image" && <label className="block text-xs font-semibold text-ink-soft">Wgraj zdjęcie<input type="file" accept="image/*" className="mt-1 block w-full text-sm font-normal" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadSocialPhoto(index, file); event.currentTarget.value = ""; }} /></label>}</>}
+                  {media.type === "video" && <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={Boolean(media.showFullFrame)} onChange={(event) => setMedia("showFullFrame", event.target.checked)} />Pokaż całe wideo bez przycinania</label>}
+                  <SocialField label="Krótki opis" multiline value={post.excerpt ?? ""} onChange={(value) => updateSocialPost(index, { excerpt: value })} />
+                  <SocialField label="Treść rozwijana (akapity, jeden na linię)" multiline value={(caption.paragraphs ?? []).join("\n")} onChange={(value) => setCaption("paragraphs", value.split("\n"))} />
+                  <SocialField label="Tekst przed podziękowaniem" multiline value={caption.creditBefore ?? ""} onChange={(value) => setCaption("creditBefore", value)} />
+                  <SocialField label="Nazwa oznaczonego profilu" value={caption.creditLabel ?? "@fundacja_edukabe"} onChange={(value) => setCaption("creditLabel", value)} />
+                  <SocialField label="Link oznaczonego profilu" value={caption.creditUrl ?? "https://www.instagram.com/fundacja_edukabe/"} onChange={(value) => setCaption("creditUrl", value)} />
+                  <SocialField label="Tekst po podziękowaniu" multiline value={caption.creditAfter ?? ""} onChange={(value) => setCaption("creditAfter", value)} />
+                </div>
+              </article>;
+            })}
+            {socialPosts.length === 0 && <p className="rounded-xl bg-warm p-5 text-sm text-muted-foreground">Brak postów. Dodaj pierwszy post przyciskiem powyżej.</p>}
           </div>
         </section>
 

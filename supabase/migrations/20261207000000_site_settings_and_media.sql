@@ -2,6 +2,7 @@ create table if not exists public.site_settings (
   id text primary key default 'main' check (id = 'main'),
   booked_workshop_slots integer not null default 2 check (booked_workshop_slots between 0 and 3),
   image_urls jsonb not null default '{}'::jsonb,
+  instagram_posts jsonb,
   updated_at timestamptz not null default now()
 );
 

@@ -30,6 +30,7 @@ import { Route as ApiAdminLoginRouteImport } from './routes/api/admin/login'
 import { Route as ApiAdminLogoutRouteImport } from './routes/api/admin/logout'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiAdminSiteSettingsRouteImport } from './routes/api/admin/site-settings'
+import { Route as ApiAdminSocialPostsRouteImport } from './routes/api/admin/social-posts'
 import { Route as ApiAdminSubmissionsRouteImport } from './routes/api/admin/submissions'
 
 const IndexRoute = IndexRouteImport.update({
@@ -137,6 +138,11 @@ const ApiAdminSiteSettingsRoute = ApiAdminSiteSettingsRouteImport.update({
   path: '/api/admin/site-settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminSocialPostsRoute = ApiAdminSocialPostsRouteImport.update({
+  id: '/api/admin/social-posts',
+  path: '/api/admin/social-posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminSubmissionsRoute = ApiAdminSubmissionsRouteImport.update({
   id: '/api/admin/submissions',
   path: '/api/admin/submissions',
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/site-settings': typeof ApiAdminSiteSettingsRoute
+  '/api/admin/social-posts': typeof ApiAdminSocialPostsRoute
   '/api/admin/submissions': typeof ApiAdminSubmissionsRoute
 }
 export interface FileRoutesByTo {
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/site-settings': typeof ApiAdminSiteSettingsRoute
+  '/api/admin/social-posts': typeof ApiAdminSocialPostsRoute
   '/api/admin/submissions': typeof ApiAdminSubmissionsRoute
 }
 export interface FileRoutesById {
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/site-settings': typeof ApiAdminSiteSettingsRoute
+  '/api/admin/social-posts': typeof ApiAdminSocialPostsRoute
   '/api/admin/submissions': typeof ApiAdminSubmissionsRoute
 }
 export interface FileRouteTypes {
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/api/admin/logout'
     | '/api/admin/session'
     | '/api/admin/site-settings'
+    | '/api/admin/social-posts'
     | '/api/admin/submissions'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/api/admin/logout'
     | '/api/admin/session'
     | '/api/admin/site-settings'
+    | '/api/admin/social-posts'
     | '/api/admin/submissions'
   id:
     | '__root__'
@@ -288,6 +299,7 @@ export interface FileRouteTypes {
     | '/api/admin/logout'
     | '/api/admin/session'
     | '/api/admin/site-settings'
+    | '/api/admin/social-posts'
     | '/api/admin/submissions'
   fileRoutesById: FileRoutesById
 }
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   ApiAdminLogoutRoute: typeof ApiAdminLogoutRoute
   ApiAdminSessionRoute: typeof ApiAdminSessionRoute
   ApiAdminSiteSettingsRoute: typeof ApiAdminSiteSettingsRoute
+  ApiAdminSocialPostsRoute: typeof ApiAdminSocialPostsRoute
   ApiAdminSubmissionsRoute: typeof ApiAdminSubmissionsRoute
 }
 
@@ -460,6 +473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminSiteSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/social-posts': {
+      id: '/api/admin/social-posts'
+      path: '/api/admin/social-posts'
+      fullPath: '/api/admin/social-posts'
+      preLoaderRoute: typeof ApiAdminSocialPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/submissions': {
       id: '/api/admin/submissions'
       path: '/api/admin/submissions'
@@ -505,6 +525,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminLogoutRoute: ApiAdminLogoutRoute,
   ApiAdminSessionRoute: ApiAdminSessionRoute,
   ApiAdminSiteSettingsRoute: ApiAdminSiteSettingsRoute,
+  ApiAdminSocialPostsRoute: ApiAdminSocialPostsRoute,
   ApiAdminSubmissionsRoute: ApiAdminSubmissionsRoute,
 }
 export const routeTree = rootRouteImport

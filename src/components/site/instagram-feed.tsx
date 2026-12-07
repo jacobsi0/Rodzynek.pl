@@ -141,6 +141,17 @@ function StaticMedia({ imageSrc, alt }: { imageSrc: string; alt: string }) {
 export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
   const t = publicContent[locale].instagram;
   const overrides = useSiteImages();
+  const [managedPosts, setManagedPosts] = useState<any[] | null>(null);
+  useEffect(() => {
+    let active = true;
+    const loadPosts = () => fetch("/api/site-settings", { cache: "no-store" }).then((response) => response.json()).then((data) => {
+      if (active && Array.isArray(data.instagramPosts)) setManagedPosts(data.instagramPosts);
+    }).catch(() => undefined);
+    void loadPosts();
+    const interval = window.setInterval(loadPosts, 15000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
+  const posts = managedPosts ? managedPosts.map((item) => item[locale]).filter(Boolean) : t.posts;
   const resolveImage = (path: string) => {
     const carousel = path.match(/karuzela-(\d+)\.jpg$/);
     if (carousel) return overrides[`instagram-carousel-${carousel[1]}`] ?? path;
@@ -185,12 +196,12 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
         </div>
 
         {/* Siatka postów */}
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {t.posts.map((post, i) => (
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {posts.map((post: any, i: number) => (
             <article
               key={post.title}
               className="reveal group relative isolate flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-clay/40 hover:shadow-elev"
-              style={{ transitionDelay: `${i * 80}ms` }}
+              style={{ transitionDelay: `${Math.min(i, 4) * 60}ms` }}
             >
               <div>
                 {/* Nagłówek posta */}
@@ -259,12 +270,12 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
                         <p>
                           {post.caption.creditBefore}
                           <a
-                            href="https://www.instagram.com/fundacja_edukabe/"
+                            href={post.caption.creditUrl ?? "https://www.instagram.com/fundacja_edukabe/"}
                             target="_blank"
                             rel="noreferrer"
                             className="font-semibold text-clay underline"
                           >
-                            @fundacja_edukabe
+                            {post.caption.creditLabel ?? "@fundacja_edukabe"}
                           </a>
                           {post.caption.creditAfter}
                         </p>
