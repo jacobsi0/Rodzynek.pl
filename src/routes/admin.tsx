@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/site/shell";
+import { siteImages } from "@/lib/site-images";
 
 type Submission = {
   id: string;
@@ -245,6 +246,61 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [query, setQuery] = useState("");
+  const [bookedCount, setBookedCount] = useState(2);
+  const [savingSlots, setSavingSlots] = useState(false);
+  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
+  const [uploadingImage, setUploadingImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    fetch("/api/admin/site-settings", { credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Nie udało się pobrać ustawień strony");
+        return response.json();
+      })
+      .then((data: { bookedCount?: number; images?: Record<string, string> }) => {
+        setBookedCount(data.bookedCount ?? 2);
+        setImageUrls(data.images ?? {});
+      })
+      .catch((error) => { console.error(error); toast.error("Nie udało się pobrać ustawień strony"); });
+  }, [authenticated]);
+
+  const saveBookedCount = async (value: number) => {
+    setBookedCount(value);
+    setSavingSlots(true);
+    try {
+      const response = await fetch("/api/admin/site-settings", { method: "PATCH", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ bookedCount: value }) });
+      if (!response.ok) throw new Error("Zapis nie powiódł się");
+      toast.success("Status miejsc zaktualizowany na stronie");
+    } catch (error) { console.error(error); toast.error("Nie udało się zapisać statusu miejsc"); }
+    finally { setSavingSlots(false); }
+  };
+
+  const uploadSiteImage = async (key: string, file?: File) => {
+    if (!file) return;
+    setUploadingImage(key);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const optimized = await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Nie udało się zoptymalizować zdjęcia")), "image/webp", 0.82));
+      const form = new FormData();
+      form.append("file", optimized, `${key}.webp`);
+      form.append("key", key);
+      const upload = await fetch("/api/admin/site-settings", { method: "POST", credentials: "same-origin", body: form });
+      const result = await upload.json() as { url?: string };
+      if (!upload.ok || !result.url) throw new Error("Przesyłanie zdjęcia nie powiodło się");
+      const save = await fetch("/api/admin/site-settings", { method: "PATCH", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ imageKey: key, imageUrl: result.url }) });
+      if (!save.ok) throw new Error("Nie udało się zapisać zdjęcia");
+      setImageUrls((current) => ({ ...current, [key]: result.url! }));
+      toast.success("Zdjęcie podmienione");
+    } catch (error) { console.error(error); toast.error("Nie udało się podmienić zdjęcia"); }
+    finally { setUploadingImage(null); }
+  };
 
   const filteredSubmissions = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -514,6 +570,27 @@ function AdminPage() {
             </Button>
           </div>
         </header>
+
+        <section className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-soft">
+          <h2 className="font-display text-xl font-bold">Warsztaty i zdjęcia na stronie</h2>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label htmlFor="booked-slots" className="text-sm font-semibold">Zajęte miejsca (z 3):</label>
+            <select id="booked-slots" value={bookedCount} disabled={savingSlots} onChange={(event) => void saveBookedCount(Number(event.target.value))} className="h-10 rounded-lg border border-border bg-warm px-3 text-sm">
+              {[0, 1, 2, 3].map((count) => <option key={count} value={count}>{count}</option>)}
+            </select>
+            <span className="text-sm text-muted-foreground">Pozostałe {3 - bookedCount} miejsc. Zmiana jest publikowana od razu.</span>
+          </div>
+          <h3 className="mt-7 font-semibold">Zdjęcia</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Zdjęcia są zmniejszane do maksymalnie 2000 px i zapisywane jako zoptymalizowany WebP.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {siteImages.map((image) => <label key={image.key} className="flex items-center gap-3 rounded-xl border border-border p-3 text-sm">
+              <img src={imageUrls[image.key] ?? image.path} alt="" className="h-14 w-14 rounded-lg object-cover" />
+              <span className="min-w-0 flex-1 font-medium">{image.label}</span>
+              <span className="shrink-0 rounded-lg bg-clay px-3 py-2 text-xs font-semibold text-primary-foreground">{uploadingImage === image.key ? "Wysyłanie…" : "Podmień"}</span>
+              <input type="file" accept="image/*" disabled={uploadingImage !== null} className="sr-only" onChange={(event) => { void uploadSiteImage(image.key, event.target.files?.[0]); event.currentTarget.value = ""; }} />
+            </label>)}
+          </div>
+        </section>
 
         <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <Input

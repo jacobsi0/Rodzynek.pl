@@ -44,16 +44,15 @@ export function Workshops({ locale = "pl" }: { locale?: Locale }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/availability")
+    const load = () => fetch("/api/availability", { cache: "no-store" })
       .then((res) => res.json())
-      .then((data) => {
-        if (active && typeof data.bookedCount === "number") {
-          setBookedCount(data.bookedCount);
-        }
-      })
+      .then((data) => { if (active && typeof data.bookedCount === "number") setBookedCount(data.bookedCount); })
       .catch((err) => console.error("Failed to load availability", err));
+    void load();
+    const interval = window.setInterval(load, 15000);
     return () => {
       active = false;
+      window.clearInterval(interval);
     };
   }, []);
 

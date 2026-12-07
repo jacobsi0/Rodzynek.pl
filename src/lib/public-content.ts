@@ -194,7 +194,7 @@ export const publicContent = {
       },
       availabilityNotice: "Pozostały 2 miejsca na warsztaty w nadchodzącym roku szkolnym (26-27).",
       capacityNotice:
-        "Jesteśmy w stanie zrealizować maksymalnie 3 warsztaty w roku szkolnym, aby zapewnić pełne zaangażowanie oraz najwyższą jakość prowadzonych działań.",
+        "Jesteśmy w stanie zrealizować maksymalnie 3 warsztaty w roku szkolnym, aby zapewnić pełne zaangażowanie i dopasować warsztaty do konkretnej klasy.",
       showMore: "Pokaż więcej",
       showLess: "Pokaż mniej",
       formatLabel: "Forma:",

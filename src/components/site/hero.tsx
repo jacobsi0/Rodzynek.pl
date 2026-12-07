@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 import { getHomeSectionHref, publicContent, type Locale } from "@/lib/public-content";
+import { useSiteImages } from "@/lib/use-site-images";
 
 function HeroBackdrop() {
   const blobRef = useRef<HTMLDivElement>(null);
@@ -102,6 +103,7 @@ function Memo({ title, body, className }: { title: string; body: string; classNa
 
 export function Hero({ locale = "pl" }: { locale?: Locale }) {
   const t = publicContent[locale].hero;
+  const images = useSiteImages();
   const { workshop, backstage, beYourself, sayNo } = t.collage;
 
   return (
@@ -139,7 +141,7 @@ export function Hero({ locale = "pl" }: { locale?: Locale }) {
 
         <div className="hero-collage">
           <Polaroid
-            src="/hero/warsztaty.jpg"
+            src={images["hero-workshop"] ?? "/hero/warsztaty.jpg"}
             height={700}
             className="hero-polaroid-workshop"
             {...workshop}
@@ -147,7 +149,7 @@ export function Hero({ locale = "pl" }: { locale?: Locale }) {
           <Memo className="hero-memo-honey" {...beYourself} />
           <Memo className="hero-memo-clay" {...sayNo} />
           <Polaroid
-            src="/hero/kulisy.jpg"
+            src={images["hero-backstage"] ?? "/hero/kulisy.jpg"}
             height={743}
             className="hero-polaroid-backstage"
             {...backstage}

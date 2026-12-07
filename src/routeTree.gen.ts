@@ -20,6 +20,7 @@ import { Route as WarsztatyRouteImport } from './routes/warsztaty'
 import { Route as ZespolRouteImport } from './routes/zespol'
 import { Route as ApiAvailabilityRouteImport } from './routes/api/availability'
 import { Route as ApiContactRouteImport } from './routes/api/contact'
+import { Route as ApiSiteSettingsRouteImport } from './routes/api/site-settings'
 import { Route as EnAboutRouteImport } from './routes/en.about'
 import { Route as EnContactRouteImport } from './routes/en.contact'
 import { Route as EnProjectRouteImport } from './routes/en.project'
@@ -28,6 +29,7 @@ import { Route as EnWorkshopsRouteImport } from './routes/en.workshops'
 import { Route as ApiAdminLoginRouteImport } from './routes/api/admin/login'
 import { Route as ApiAdminLogoutRouteImport } from './routes/api/admin/logout'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
+import { Route as ApiAdminSiteSettingsRouteImport } from './routes/api/admin/site-settings'
 import { Route as ApiAdminSubmissionsRouteImport } from './routes/api/admin/submissions'
 
 const IndexRoute = IndexRouteImport.update({
@@ -85,6 +87,11 @@ const ApiContactRoute = ApiContactRouteImport.update({
   path: '/api/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSiteSettingsRoute = ApiSiteSettingsRouteImport.update({
+  id: '/api/site-settings',
+  path: '/api/site-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnAboutRoute = EnAboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -125,6 +132,11 @@ const ApiAdminSessionRoute = ApiAdminSessionRouteImport.update({
   path: '/api/admin/session',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminSiteSettingsRoute = ApiAdminSiteSettingsRouteImport.update({
+  id: '/api/admin/site-settings',
+  path: '/api/admin/site-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminSubmissionsRoute = ApiAdminSubmissionsRouteImport.update({
   id: '/api/admin/submissions',
   path: '/api/admin/submissions',
@@ -143,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/zespol': typeof ZespolRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/site-settings': typeof ApiSiteSettingsRoute
   '/en/about': typeof EnAboutRoute
   '/en/contact': typeof EnContactRoute
   '/en/project': typeof EnProjectRoute
@@ -151,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/login': typeof ApiAdminLoginRoute
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
+  '/api/admin/site-settings': typeof ApiAdminSiteSettingsRoute
   '/api/admin/submissions': typeof ApiAdminSubmissionsRoute
 }
 export interface FileRoutesByTo {
@@ -165,6 +179,7 @@ export interface FileRoutesByTo {
   '/zespol': typeof ZespolRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/site-settings': typeof ApiSiteSettingsRoute
   '/en/about': typeof EnAboutRoute
   '/en/contact': typeof EnContactRoute
   '/en/project': typeof EnProjectRoute
@@ -173,6 +188,7 @@ export interface FileRoutesByTo {
   '/api/admin/login': typeof ApiAdminLoginRoute
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
+  '/api/admin/site-settings': typeof ApiAdminSiteSettingsRoute
   '/api/admin/submissions': typeof ApiAdminSubmissionsRoute
 }
 export interface FileRoutesById {
@@ -188,6 +204,7 @@ export interface FileRoutesById {
   '/zespol': typeof ZespolRoute
   '/api/availability': typeof ApiAvailabilityRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/site-settings': typeof ApiSiteSettingsRoute
   '/en/about': typeof EnAboutRoute
   '/en/contact': typeof EnContactRoute
   '/en/project': typeof EnProjectRoute
@@ -196,6 +213,7 @@ export interface FileRoutesById {
   '/api/admin/login': typeof ApiAdminLoginRoute
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
+  '/api/admin/site-settings': typeof ApiAdminSiteSettingsRoute
   '/api/admin/submissions': typeof ApiAdminSubmissionsRoute
 }
 export interface FileRouteTypes {
@@ -212,6 +230,7 @@ export interface FileRouteTypes {
     | '/zespol'
     | '/api/availability'
     | '/api/contact'
+    | '/api/site-settings'
     | '/en/about'
     | '/en/contact'
     | '/en/project'
@@ -220,6 +239,7 @@ export interface FileRouteTypes {
     | '/api/admin/login'
     | '/api/admin/logout'
     | '/api/admin/session'
+    | '/api/admin/site-settings'
     | '/api/admin/submissions'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -234,6 +254,7 @@ export interface FileRouteTypes {
     | '/zespol'
     | '/api/availability'
     | '/api/contact'
+    | '/api/site-settings'
     | '/en/about'
     | '/en/contact'
     | '/en/project'
@@ -242,6 +263,7 @@ export interface FileRouteTypes {
     | '/api/admin/login'
     | '/api/admin/logout'
     | '/api/admin/session'
+    | '/api/admin/site-settings'
     | '/api/admin/submissions'
   id:
     | '__root__'
@@ -256,6 +278,7 @@ export interface FileRouteTypes {
     | '/zespol'
     | '/api/availability'
     | '/api/contact'
+    | '/api/site-settings'
     | '/en/about'
     | '/en/contact'
     | '/en/project'
@@ -264,6 +287,7 @@ export interface FileRouteTypes {
     | '/api/admin/login'
     | '/api/admin/logout'
     | '/api/admin/session'
+    | '/api/admin/site-settings'
     | '/api/admin/submissions'
   fileRoutesById: FileRoutesById
 }
@@ -279,9 +303,11 @@ export interface RootRouteChildren {
   ZespolRoute: typeof ZespolRoute
   ApiAvailabilityRoute: typeof ApiAvailabilityRoute
   ApiContactRoute: typeof ApiContactRoute
+  ApiSiteSettingsRoute: typeof ApiSiteSettingsRoute
   ApiAdminLoginRoute: typeof ApiAdminLoginRoute
   ApiAdminLogoutRoute: typeof ApiAdminLogoutRoute
   ApiAdminSessionRoute: typeof ApiAdminSessionRoute
+  ApiAdminSiteSettingsRoute: typeof ApiAdminSiteSettingsRoute
   ApiAdminSubmissionsRoute: typeof ApiAdminSubmissionsRoute
 }
 
@@ -364,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/site-settings': {
+      id: '/api/site-settings'
+      path: '/api/site-settings'
+      fullPath: '/api/site-settings'
+      preLoaderRoute: typeof ApiSiteSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/about': {
       id: '/en/about'
       path: '/about'
@@ -420,6 +453,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/site-settings': {
+      id: '/api/admin/site-settings'
+      path: '/api/admin/site-settings'
+      fullPath: '/api/admin/site-settings'
+      preLoaderRoute: typeof ApiAdminSiteSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/submissions': {
       id: '/api/admin/submissions'
       path: '/api/admin/submissions'
@@ -460,9 +500,11 @@ const rootRouteChildren: RootRouteChildren = {
   ZespolRoute: ZespolRoute,
   ApiAvailabilityRoute: ApiAvailabilityRoute,
   ApiContactRoute: ApiContactRoute,
+  ApiSiteSettingsRoute: ApiSiteSettingsRoute,
   ApiAdminLoginRoute: ApiAdminLoginRoute,
   ApiAdminLogoutRoute: ApiAdminLogoutRoute,
   ApiAdminSessionRoute: ApiAdminSessionRoute,
+  ApiAdminSiteSettingsRoute: ApiAdminSiteSettingsRoute,
   ApiAdminSubmissionsRoute: ApiAdminSubmissionsRoute,
 }
 export const routeTree = rootRouteImport

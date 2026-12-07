@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { publicContent, type Locale } from "@/lib/public-content";
 import { SectionLabel, SectionTitle } from "./shell";
+import { useSiteImages } from "@/lib/use-site-images";
 
-function CarouselMedia({ images }: { images: readonly string[] }) {
+function CarouselMedia({ images, resolveImage }: { images: readonly string[]; resolveImage: (path: string) => string }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ function CarouselMedia({ images }: { images: readonly string[] }) {
       {images.map((src, idx) => (
         <img
           key={src}
-          src={src}
+          src={resolveImage(src)}
           alt={`Zdjęcie ${idx + 1}`}
           loading="lazy"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
@@ -139,6 +140,16 @@ function StaticMedia({ imageSrc, alt }: { imageSrc: string; alt: string }) {
 
 export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
   const t = publicContent[locale].instagram;
+  const overrides = useSiteImages();
+  const resolveImage = (path: string) => {
+    const carousel = path.match(/karuzela-(\d+)\.jpg$/);
+    if (carousel) return overrides[`instagram-carousel-${carousel[1]}`] ?? path;
+    if (path.endsWith("profilowe.jpg")) return overrides["instagram-profile"] ?? path;
+    if (path.endsWith("post-parzeczew.jpg")) return overrides["instagram-parzeczew"] ?? path;
+    if (path.endsWith("post-warsztaty.jpg")) return overrides["instagram-workshops"] ?? path;
+    if (path.endsWith("post-zapowiedz.jpg")) return overrides["instagram-announcement"] ?? path;
+    return path;
+  };
 
   const typeIcons: Record<string, React.ReactNode> = {
     Karuzela: <Layers className="h-3.5 w-3.5" />,
@@ -186,7 +197,7 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
                 <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
                     <img
-                      src="/instagram/profilowe.jpg"
+                      src={resolveImage("/instagram/profilowe.jpg")}
                       alt=""
                       width={28}
                       height={28}
@@ -210,7 +221,7 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
 
                 {/* Multimedia: Karuzela / Rolka Wideo / Zdjęcie statyczne */}
                 <div className="mt-3">
-                  {post.media?.type === "carousel" && <CarouselMedia images={post.media.images} />}
+                  {post.media?.type === "carousel" && <CarouselMedia images={post.media.images} resolveImage={resolveImage} />}
                   {post.media?.type === "video" && (
                     <ReelMedia
                       videoSrc={post.media.video}
@@ -221,7 +232,7 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
                     />
                   )}
                   {post.media?.type === "image" && (
-                    <StaticMedia imageSrc={post.media.image} alt={post.title} />
+                    <StaticMedia imageSrc={resolveImage(post.media.image)} alt={post.title} />
                   )}
                 </div>
 

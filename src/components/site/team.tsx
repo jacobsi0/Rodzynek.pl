@@ -1,5 +1,6 @@
 import { getHomeSectionHref, publicContent, type Locale } from "@/lib/public-content";
 import { SectionLabel, SectionTitle } from "./shell";
+import { useSiteImages } from "@/lib/use-site-images";
 
 const memberImages: Record<string, string> = {
   "Kornelia Łabieniec": "/team/kornelia-labieniec.jpg",
@@ -10,6 +11,7 @@ const memberImages: Record<string, string> = {
 
 export function Team({ locale = "pl" }: { locale?: Locale }) {
   const t = publicContent[locale].team;
+  const images = useSiteImages();
   const tones = [
     "bg-clay-soft text-clay",
     "bg-honey/30 text-ink",
@@ -30,7 +32,12 @@ export function Team({ locale = "pl" }: { locale?: Locale }) {
         </div>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 md:grid-cols-4">
           {t.members.map(([name, initials], i) => {
-            const image = memberImages[name];
+            const image = ({
+              "Kornelia Łabieniec": images["team-kornelia"],
+              "Iwo Nalbach": images["team-iwo"],
+              "Zuzanna Malinowska": images["team-zuzanna"],
+              "Lena Drogosz": images["team-lena"],
+            } as Record<string, string | undefined>)[name] ?? memberImages[name];
             return (
               <article
                 key={name}
