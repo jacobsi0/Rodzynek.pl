@@ -11,6 +11,8 @@ import {
   Image as ImageIcon,
   Volume2,
   VolumeX,
+  Repeat2,
+  ChevronDown,
 } from "lucide-react";
 import { publicContent, type Locale } from "@/lib/public-content";
 import { SectionLabel, SectionTitle } from "./shell";
@@ -140,6 +142,7 @@ function StaticMedia({ imageSrc, alt }: { imageSrc: string; alt: string }) {
 
 export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
   const t = publicContent[locale].instagram;
+  const [showAllPosts, setShowAllPosts] = useState(false);
   const overrides = useSiteImages();
   const [managedPosts, setManagedPosts] = useState<any[] | null>(null);
   useEffect(() => {
@@ -152,6 +155,7 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
     return () => { active = false; window.clearInterval(interval); };
   }, []);
   const posts = managedPosts ? managedPosts.map((item) => item[locale]).filter(Boolean) : t.posts;
+  const visiblePosts = showAllPosts ? posts : posts.slice(0, 4);
   const resolveImage = (path: string) => {
     const carousel = path.match(/karuzela-(\d+)\.jpg$/);
     if (carousel) return overrides[`instagram-carousel-${carousel[1]}`] ?? path;
@@ -196,11 +200,11 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
         </div>
 
         {/* Siatka postów */}
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {posts.map((post: any, i: number) => (
+        <div id="instagram-post-grid" className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {visiblePosts.map((post: any, i: number) => (
             <article
               key={post.title}
-              className="reveal group relative isolate flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-clay/40 hover:shadow-elev"
+              className={`reveal group relative isolate flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-clay/40 hover:shadow-elev ${showAllPosts ? "is-visible" : ""}`}
               style={{ transitionDelay: `${Math.min(i, 4) * 60}ms` }}
             >
               <div>
@@ -267,18 +271,20 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
                         {post.caption.paragraphs.map((paragraph) => (
                           <p key={paragraph}>{paragraph}</p>
                         ))}
-                        <p>
-                          {post.caption.creditBefore}
-                          <a
-                            href={post.caption.creditUrl ?? "https://www.instagram.com/fundacja_edukabe/"}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-semibold text-clay underline"
-                          >
-                            {post.caption.creditLabel ?? "@fundacja_edukabe"}
-                          </a>
-                          {post.caption.creditAfter}
-                        </p>
+                        {(post.caption.creditBefore || post.caption.creditAfter || post.caption.creditLabel) && (
+                          <p>
+                            {post.caption.creditBefore}
+                            <a
+                              href={post.caption.creditUrl ?? "https://www.instagram.com/fundacja_edukabe/"}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-semibold text-clay underline"
+                            >
+                              {post.caption.creditLabel ?? "@fundacja_edukabe"}
+                            </a>
+                            {post.caption.creditAfter}
+                          </p>
+                        )}
                       </div>
                     </details>
                   )}
@@ -302,6 +308,10 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
                     <MessageCircle className="h-3.5 w-3.5" />
                     {post.comments ?? "0"}
                   </span>
+                  <span className="flex items-center gap-1 text-muted-foreground" title={t.repostsLabel}>
+                    <Repeat2 className="h-3.5 w-3.5" />
+                    {post.reposts ?? "0"}
+                  </span>
                   <span
                     className="flex items-center gap-1 text-muted-foreground"
                     title={t.sharesLabel}
@@ -323,6 +333,20 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
             </article>
           ))}
         </div>
+        {posts.length > 4 && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              aria-expanded={showAllPosts}
+              aria-controls="instagram-post-grid"
+              onClick={() => setShowAllPosts((visible) => !visible)}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold text-clay shadow-soft transition hover:border-clay/40 hover:bg-clay-soft"
+            >
+              {showAllPosts ? t.showFewerPosts : t.showAllPosts}
+              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showAllPosts ? "rotate-180" : ""}`} />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

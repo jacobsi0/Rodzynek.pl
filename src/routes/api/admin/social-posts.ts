@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { isAdminRequest } from "@/lib/admin-auth.server";
-import { publicContent } from "@/lib/public-content";
+import { normalizeInstagramPosts } from "@/lib/social-posts";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin.server";
 
 const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
-const defaults = () => publicContent.pl.instagram.posts.map((pl, index) => ({ id: `initial-${index + 1}`, pl, en: publicContent.en.instagram.posts[index] }));
-
 export const Route = createFileRoute("/api/admin/social-posts")({
   server: { handlers: {
     GET: async ({ request }) => {
@@ -14,7 +12,7 @@ export const Route = createFileRoute("/api/admin/social-posts")({
         const supabase = createSupabaseAdminClient() as any;
         const { data, error } = await supabase.from("site_settings").select("instagram_posts").eq("id", "main").maybeSingle();
         if (error) return json({ error: "posts_read_failed" }, 500);
-        return json({ posts: data?.instagram_posts ?? defaults() });
+        return json({ posts: normalizeInstagramPosts(data?.instagram_posts) });
       } catch (error) { console.error("Nie udało się odczytać postów", error); return json({ error: "server_error" }, 500); }
     },
     PUT: async ({ request }) => {

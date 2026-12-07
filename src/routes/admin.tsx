@@ -54,7 +54,7 @@ function formatDate(value: string) {
 function emptySocialPost(locale: "pl" | "en") {
   return {
     url: "", date: "", tag: "", title: "", excerpt: "", likes: "0", comments: "0", shares: "0",
-    type: locale === "pl" ? "Post" : "Post",
+    type: locale === "pl" ? "Post" : "Post", reposts: "0",
     media: { type: "image", image: "" },
   };
 }
@@ -708,6 +708,7 @@ function AdminPage() {
                   <SocialField label="Polubienia" value={post.likes ?? "0"} onChange={(value) => updateSocialPost(index, { likes: value })} />
                   <SocialField label="Komentarze" value={post.comments ?? "0"} onChange={(value) => updateSocialPost(index, { comments: value })} />
                   <SocialField label="Udostępnienia" value={post.shares ?? "0"} onChange={(value) => updateSocialPost(index, { shares: value })} />
+                  <SocialField label="Ponowne publikacje" value={post.reposts ?? "0"} onChange={(value) => updateSocialPost(index, { reposts: value })} />
                   <label className="block text-xs font-semibold text-ink-soft">Rodzaj medium<select value={media.type ?? "image"} onChange={(event) => { const type = event.target.value; updateSocialPost(index, { media: type === "carousel" ? { type, images: [] } : type === "video" ? { type, video: "" } : { type, image: "" } }); }} className="mt-1 h-10 w-full rounded-lg border border-border bg-warm px-3 text-sm font-normal text-ink"><option value="image">Zdjęcie</option><option value="video">Wideo / rolka</option><option value="carousel">Karuzela zdjęć</option></select></label>
                   {media.type === "carousel" ? <><SocialField label="Zdjęcia karuzeli (jeden URL na linię)" multiline value={(media.images ?? []).join("\n")} onChange={(value) => setMedia("images", value.split("\n").map((url: string) => url.trim()).filter(Boolean))} /><label className="block text-xs font-semibold text-ink-soft">Dodaj zdjęcia do karuzeli<input type="file" accept="image/*" multiple className="mt-1 block w-full text-sm font-normal" onChange={(event) => { Array.from(event.target.files ?? []).forEach((file) => void uploadSocialPhoto(index, file, true)); event.currentTarget.value = ""; }} /></label></> : <><SocialField label={media.type === "video" ? "Adres pliku wideo" : "Adres zdjęcia"} value={media.type === "video" ? (media.video ?? "") : (media.image ?? "")} onChange={(value) => setMedia(media.type === "video" ? "video" : "image", value)} />{media.type === "image" && <label className="block text-xs font-semibold text-ink-soft">Wgraj zdjęcie<input type="file" accept="image/*" className="mt-1 block w-full text-sm font-normal" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadSocialPhoto(index, file); event.currentTarget.value = ""; }} /></label>}</>}
                   {media.type === "video" && <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={Boolean(media.showFullFrame)} onChange={(event) => setMedia("showFullFrame", event.target.checked)} />Pokaż całe wideo bez przycinania</label>}
