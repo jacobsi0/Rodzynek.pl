@@ -204,7 +204,7 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
           {visiblePosts.map((post: any, i: number) => (
             <article
               key={post.title}
-              className={`reveal group relative isolate flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-clay/40 hover:shadow-elev ${showAllPosts ? "is-visible" : ""}`}
+              className={`reveal group relative isolate flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-clay/40 hover:shadow-elev ${showAllPosts || i < 4 ? "is-visible" : ""}`}
               style={{ transitionDelay: `${Math.min(i, 4) * 60}ms` }}
             >
               <div>
