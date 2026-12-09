@@ -216,7 +216,14 @@ function Footer({ locale }: { locale: Locale }) {
           </li>
         </ul>
         <span className="text-xs text-warm/45 dark:text-[#f4ead8]/45">{t.copyright}</span>
-        <span className="text-xs text-warm/45 dark:text-[#f4ead8]/45">{t.madeBy}</span>
+        <a
+          href="https://www.instagram.com/19.jacobs/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-warm/45 transition hover:text-warm dark:text-[#f4ead8]/45 dark:hover:text-[#f4ead8]"
+        >
+          {t.madeBy}
+        </a>
       </div>
     </footer>
   );
