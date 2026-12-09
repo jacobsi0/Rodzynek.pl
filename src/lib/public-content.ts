@@ -1080,9 +1080,13 @@ const localeMeta: Record<Locale, string> = {
   en: "en_US",
 };
 
+const SITE_URL = "https://rodzynek.com.pl";
+const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
+
 export function getPublicHead(locale: Locale, route: PublicRouteKey) {
   const seo = publicSeo[locale][route];
   const canonicalPath = publicPaths[locale][route];
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 
   return {
     meta: [
@@ -1091,17 +1095,27 @@ export function getPublicHead(locale: Locale, route: PublicRouteKey) {
       { property: "og:title", content: seo.ogTitle },
       { property: "og:description", content: seo.ogDescription },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl },
       { property: "og:locale", content: localeMeta[locale] },
+      { property: "og:site_name", content: "Rodzynek.pl" },
+      { property: "og:image", content: OG_IMAGE_URL },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:alt", content: seo.ogTitle },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: seo.ogTitle },
+      { name: "twitter:description", content: seo.ogDescription },
+      { name: "twitter:image", content: OG_IMAGE_URL },
     ],
     links: [
-      { rel: "canonical", href: `https://rodzynek.pl${canonicalPath}` },
-      { rel: "alternate", hrefLang: "pl", href: `https://rodzynek.pl${publicPaths.pl[route]}` },
-      { rel: "alternate", hrefLang: "en", href: `https://rodzynek.pl${publicPaths.en[route]}` },
+      { rel: "canonical", href: canonicalUrl },
+      { rel: "alternate", hrefLang: "pl", href: `${SITE_URL}${publicPaths.pl[route]}` },
+      { rel: "alternate", hrefLang: "en", href: `${SITE_URL}${publicPaths.en[route]}` },
       {
         rel: "alternate",
         hrefLang: "x-default",
-        href: `https://rodzynek.pl${publicPaths.pl[route]}`,
+        href: `${SITE_URL}${publicPaths.pl[route]}`,
       },
     ],
   };

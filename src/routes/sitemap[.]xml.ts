@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { locales, publicPaths, type Locale, type PublicRouteKey } from "@/lib/public-content";
 
-const BASE_URL = "https://rodzynek.pl";
+const BASE_URL = "https://rodzynek.com.pl";
 
 interface SitemapEntry {
   route: PublicRouteKey;

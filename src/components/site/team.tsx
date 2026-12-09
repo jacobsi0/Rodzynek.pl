@@ -6,7 +6,7 @@ const memberImages: Record<string, string> = {
   "Kornelia Łabieniec": "/team/kornelia-labieniec.jpg",
   "Iwo Nalbach": "/team/iwo-nalbach.jpg",
   "Zuzanna Malinowska": "/team/zuzanna-malinowska.jpg",
-  "Lena Drogosz": "/team/lena-dlogosz.png",
+  "Lena Drogosz": "/team/lena-dlogosz.jpg",
 };
 
 export function Team({ locale = "pl" }: { locale?: Locale }) {
@@ -48,7 +48,13 @@ export function Team({ locale = "pl" }: { locale?: Locale }) {
                   className={`relative flex aspect-square items-center justify-center overflow-hidden ${tones[i]}`}
                 >
                   {image ? (
-                    <img src={image} alt={name} className="h-full w-full object-cover" />
+                    <img
+                      src={image}
+                      alt={name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
                   ) : (
                     <>
                       <div className="absolute inset-6 rounded-full bg-card/40 ring-1 ring-inset ring-warm/40" />

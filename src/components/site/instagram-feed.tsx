@@ -37,6 +37,7 @@ function CarouselMedia({ images, resolveImage }: { images: readonly string[]; re
           src={resolveImage(src)}
           alt={`Zdjęcie ${idx + 1}`}
           loading="lazy"
+          decoding="async"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
             idx === currentIndex
               ? "opacity-100 scale-100"
@@ -86,7 +87,38 @@ function ReelMedia({
   showFullFrame?: boolean;
 }) {
   const [muted, setMuted] = useState(true);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || shouldLoad) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    if (shouldLoad) {
+      videoRef.current?.play().catch(() => undefined);
+    }
+  }, [shouldLoad]);
 
   const toggleSound = () => {
     if (videoRef.current) {
@@ -96,14 +128,15 @@ function ReelMedia({
   };
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-950 group/reel">
+    <div ref={containerRef} className="relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-950 group/reel">
       <video
         ref={videoRef}
-        src={videoSrc}
-        autoPlay
+        src={shouldLoad ? videoSrc : undefined}
+        autoPlay={shouldLoad}
         loop
         muted={muted}
         playsInline
+        preload="metadata"
         className={`h-full w-full ${showFullFrame ? "object-contain" : "object-cover"}`}
       />
 
@@ -217,6 +250,7 @@ export function InstagramFeed({ locale = "pl" }: { locale?: Locale }) {
                       width={28}
                       height={28}
                       loading="lazy"
+                      decoding="async"
                       className="h-7 w-7 shrink-0 rounded-full object-cover"
                     />
                     <div>

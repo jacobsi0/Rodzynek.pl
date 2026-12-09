@@ -102,7 +102,14 @@ function Nav({
           aria-label={t.homeAria}
           className="flex items-center gap-2"
         >
-          <img src="/logo-icon.png" alt="Rodzynek.pl" className="h-10 w-auto" />
+          <img
+            src="/logo-icon.png"
+            alt="Rodzynek.pl"
+            width={40}
+            height={40}
+            decoding="async"
+            className="h-10 w-auto"
+          />
         </a>
         <ul className="hidden items-center gap-7 md:flex">
           {navLinks.map((l) => (
@@ -181,7 +188,15 @@ function Footer({ locale }: { locale: Locale }) {
     <footer className="bg-ink text-warm/65 dark:bg-[#16110f] dark:text-[#f4ead8]/65">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-6 py-10 text-center md:flex-row md:px-10 md:text-left">
         <a href={getPublicPath(locale, "home")} className="flex items-center gap-3">
-          <img src="/logo-full.png" alt="Rodzynek.pl" className="h-12 w-auto rounded-lg" />
+          <img
+            src="/logo-full.png"
+            alt="Rodzynek.pl"
+            width={48}
+            height={48}
+            loading="lazy"
+            decoding="async"
+            className="h-12 w-auto rounded-lg"
+          />
         </a>
         <ul className="flex flex-wrap items-center justify-center gap-6 text-sm">
           {navLinks.map((l) => (

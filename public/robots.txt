@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rodzynek.pl/sitemap.xml
+Sitemap: https://rodzynek.com.pl/sitemap.xml
