@@ -1081,12 +1081,16 @@ const localeMeta: Record<Locale, string> = {
 };
 
 const SITE_URL = "https://rodzynek.com.pl";
-const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
+const ogImageByLocale: Record<Locale, string> = {
+  pl: `${SITE_URL}/og-image.jpg`,
+  en: `${SITE_URL}/og-image-en.jpg`,
+};
 
 export function getPublicHead(locale: Locale, route: PublicRouteKey) {
   const seo = publicSeo[locale][route];
   const canonicalPath = publicPaths[locale][route];
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+  const ogImageUrl = ogImageByLocale[locale];
 
   return {
     meta: [
@@ -1098,7 +1102,7 @@ export function getPublicHead(locale: Locale, route: PublicRouteKey) {
       { property: "og:url", content: canonicalUrl },
       { property: "og:locale", content: localeMeta[locale] },
       { property: "og:site_name", content: "Rodzynek.pl" },
-      { property: "og:image", content: OG_IMAGE_URL },
+      { property: "og:image", content: ogImageUrl },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:type", content: "image/jpeg" },
@@ -1106,7 +1110,7 @@ export function getPublicHead(locale: Locale, route: PublicRouteKey) {
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: seo.ogTitle },
       { name: "twitter:description", content: seo.ogDescription },
-      { name: "twitter:image", content: OG_IMAGE_URL },
+      { name: "twitter:image", content: ogImageUrl },
     ],
     links: [
       { rel: "canonical", href: canonicalUrl },

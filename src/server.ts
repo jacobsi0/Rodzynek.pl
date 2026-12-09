@@ -47,8 +47,17 @@ function isRedirectExcluded(pathname: string): boolean {
   return /\.[a-z0-9]+$/i.test(pathname);
 }
 
+const CRAWLER_USER_AGENT_RE =
+  /bot\b|crawler|spider|facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|skypeuripreview|pinterest|viber|snapchat|google-inspectiontool|adsbot-google|mediapartners-google|apis-google/i;
+
+function isCrawlerRequest(request: Request): boolean {
+  const userAgent = request.headers.get("user-agent");
+  return Boolean(userAgent && CRAWLER_USER_AGENT_RE.test(userAgent));
+}
+
 function getGeoRedirectResponse(request: Request): Response | undefined {
   if (request.method !== "GET" && request.method !== "HEAD") return undefined;
+  if (isCrawlerRequest(request)) return undefined;
 
   const country = (request as CloudflareRequest).cf?.country;
   if (!country || country.toUpperCase() === "PL") return undefined;
